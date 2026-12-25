@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:NP;src:url(fonts/NationalPark-Bold.ttf);font-weight:700}
+@font-face{font-family:NP;src:url(fonts/NationalPark-Regular.ttf);font-weight:400}
+@font-face{font-family:JB;src:url(fonts/JetBrainsMono-Regular.ttf)}
+@font-face{font-family:Hand;src:url(fonts/NothingYouCouldDo-Regular.ttf)}
+html,body{margin:0;padding:0;overflow:hidden}
+svg{display:block}
+</style></head><body>
+<script>
+// Signal-box track diagram: a job runs left to right through its middleware, one track section each.
+const q=new URLSearchParams(location.search), view=q.get('view')||'hero', theme=q.get('theme')||'light';
+const W=1280, H=view==='hero'?480:640;
+const T=theme==='dark'
+ ?{ground:'#121819',panel:'#1B2426',rail:'#DDE3DF',plate:'#E9EDE8',plateInk:'#121819',ink:'#E9EDE8',dim:'#7E8C88',red:'#F0302A',green:'#2DBE6C',yellow:'#F5C400',tape:'#F2F0E6'}
+ :{ground:'#E7ECE7',panel:'#D5DDD6',rail:'#121819',plate:'#FBFCFA',plateInk:'#121819',ink:'#121819',dim:'#5E6B67',red:'#D9201A',green:'#108A47',yellow:'#E0B000',tape:'#FFFDF4'};
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+s+=`<rect width="${W}" height="${H}" fill="${T.ground}"/>`;
+const hero=view==='hero';
+// title block
+const tx=56, ty=hero?78:86;
+s+=`<text x="${tx}" y="${ty}" font-family="NP" font-weight="700" font-size="${hero?46:54}" fill="${T.ink}" letter-spacing="0.5">laravel-job-middleware</text>`;
+s+=`<text x="${tx}" y="${ty+34}" font-family="NP" font-size="${hero?20:23}" fill="${T.dim}">Laravel's queue job middleware, for Laravel Rust. One section of track per guard.</text>`;
+// panel
+const px=40, py=hero?150:170, pw=W-80, ph=hero?270:330;
+s+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="6" fill="${T.panel}"/>`;
+// screws
+[[px+14,py+14],[px+pw-14,py+14],[px+14,py+ph-14],[px+pw-14,py+ph-14]].forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="4.5" fill="none" stroke="${T.dim}" stroke-width="1.5"/><line x1="${x-3}" y1="${y-3}" x2="${x+3}" y2="${y+3}" stroke="${T.dim}" stroke-width="1.5"/>`});
+const ly=py+(hero?118:140); // main line
+const secs=[
+ {name:'dispatch',x0:px+40,x1:px+150,state:'clear'},
+ {name:'WithoutOverlapping',sub:'token #7 held',x0:px+150,x1:px+380,state:'occupied'},
+ {name:'RateLimited',sub:'2 / minute',x0:px+380,x1:px+580,state:'set'},
+ {name:'ThrottlesExceptions',sub:'10 errors / 5 min',x0:px+580,x1:px+810,state:'clear'},
+ {name:'Funnel',sub:'1 of 1 slot',x0:px+810,x1:px+1000,state:'clear'},
+ {name:'handle()',x0:px+1000,x1:px+pw-40,state:'clear'},
+];
+const col={clear:T.rail,occupied:T.red,set:T.yellow};
+secs.forEach((c,i)=>{
+ s+=`<line x1="${c.x0+4}" y1="${ly}" x2="${c.x1-4}" y2="${ly}" stroke="${col[c.state]}" stroke-width="7" stroke-linecap="butt"/>`;
+ // insulated joint
+ if(i>0) s+=`<line x1="${c.x0}" y1="${ly-11}" x2="${c.x0}" y2="${ly+11}" stroke="${T.rail}" stroke-width="2"/>`;
+});
+// Skip branch: diverges down after RateLimited to a buffer stop "deleted"
+const bx=px+560, by=ly+(hero?88:104);
+s+=`<path d="M ${bx-10} ${ly} L ${bx+16} ${ly+12} L ${bx+16} ${by} L ${bx+180} ${by}" fill="none" stroke="${T.rail}" stroke-width="5"/>`;
+s+=`<line x1="${bx+180}" y1="${by-12}" x2="${bx+180}" y2="${by+12}" stroke="${T.rail}" stroke-width="6"/>`;
+s+=`<text x="${bx+194}" y="${by+6}" font-family="NP" font-size="17" fill="${T.dim}">Skip → deleted</text>`;
+// Release loop: from ThrottlesExceptions back over the top to dispatch (released)
+const ry=ly-(hero?62:74);
+s+=`<path d="M ${px+700} ${ly} C ${px+680} ${ry}, ${px+650} ${ry}, ${px+600} ${ry} L ${px+170} ${ry} C ${px+130} ${ry}, ${px+110} ${ry+20}, ${px+100} ${ly}" fill="none" stroke="${T.rail}" stroke-width="3" stroke-dasharray="10 7"/>`;
+s+=`<text x="${px+300}" y="${ry-10}" font-family="NP" font-size="17" fill="${T.dim}">released, back to the queue after 30 s</text>`;
+// FailOnException: short spur up from Funnel section ending in red buffer
+s+=`<path d="M ${px+850} ${ly} L ${px+890} ${ly-40} L ${px+960} ${ly-40}" fill="none" stroke="${T.rail}" stroke-width="4"/>`;
+s+=`<line x1="${px+960}" y1="${ly-52}" x2="${px+960}" y2="${ly-28}" stroke="${T.red}" stroke-width="6"/>`;
+s+=`<text x="${px+972}" y="${ly-34}" font-family="NP" font-size="17" fill="${T.dim}">FailOnException</text>`;
+// signals + plates
+secs.slice(1,5).forEach(c=>{
+ const sx=c.x0+16, sy=ly+26;
+ const lamp=c.state==='occupied'?T.red:(c.state==='set'?T.yellow:T.green);
+ s+=`<line x1="${sx}" y1="${ly+8}" x2="${sx}" y2="${sy-7}" stroke="${T.rail}" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="7" fill="${lamp}" stroke="${T.rail}" stroke-width="2"/>`;
+ const pwid=Math.max(150,c.name.length*10.2+24);
+ const plx=c.x0+30, ply=ly+18;
+ s+=`<rect x="${plx}" y="${ply}" width="${pwid}" height="${c.sub?50:30}" rx="3" fill="${T.plate}" stroke="${T.rail}" stroke-width="1.5"/>`;
+ s+=`<text x="${plx+12}" y="${ply+21}" font-family="NP" font-weight="700" font-size="16.5" fill="${T.plateInk}">${c.name}</text>`;
+ if(c.sub) s+=`<text x="${plx+12}" y="${ply+41}" font-family="JB" font-size="12.5" fill="${T.plateInk}">${c.sub}</text>`;
+});
+// train (the job) sitting in the occupied section
+s+=`<rect x="${px+200}" y="${ly-11}" width="86" height="22" rx="2" fill="${T.red}"/><text x="${px+243}" y="${ly+5}" text-anchor="middle" font-family="JB" font-size="13" fill="#FFFFFF">Sync #7</text>`;
+// end labels
+s+=`<text x="${px+40}" y="${ly+44}" font-family="NP" font-size="16" fill="${T.dim}">dispatch</text>`;
+s+=`<text x="${px+pw-40}" y="${ly+44}" text-anchor="end" font-family="NP" font-size="16" fill="${T.dim}">handle()</text>`;
+// lever frame
+const lvy=py+ph-(hero?30:40);
+for(let i=1;i<=12;i++){const x=px+60+(i-1)*36, rev=i===5;
+ s+=`<rect x="${x}" y="${lvy-14}" width="20" height="26" rx="2" fill="${rev?T.red:T.plate}" stroke="${T.rail}" stroke-width="1.5"/><text x="${x+10}" y="${lvy+4}" text-anchor="middle" font-family="NP" font-weight="700" font-size="12" fill="${rev?'#FFFFFF':T.plateInk}">${i}</text>`;}
+// paper tape on lever 5 (the human touch)
+s+=`<g transform="translate(${px+880},${lvy-6}) rotate(-2.5)"><rect x="0" y="-16" width="300" height="32" fill="${T.tape}" stroke="${T.dim}" stroke-width="0.8"/><text x="12" y="7" font-family="Hand" font-size="19" fill="#141414">5 stays on: stripe is down again</text></g>`;
+// maker mark
+s+=`<text x="${W-40}" y="${H-18}" text-anchor="end" font-family="JB" font-size="12" fill="${T.dim}">amjadiqbal / laravel-rust — No. 09</text>`;
+s+='</svg>';
+document.body.innerHTML=s;
+</script></body></html>
