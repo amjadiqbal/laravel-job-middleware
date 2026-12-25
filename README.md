@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amjadiqbal/laravel-job-middleware/main/art/banner-dark.png">
-  <img alt="laravel-job-middleware banner" src="https://raw.githubusercontent.com/amjadiqbal/laravel-job-middleware/main/art/banner-light.png">
+  <img alt="laravel-job-middleware: a signal-box track diagram with one section per job middleware" src="https://raw.githubusercontent.com/amjadiqbal/laravel-job-middleware/main/art/banner-light.png">
 </picture>
 
 Laravel's queue **job middleware** for [Laravel Rust](https://github.com/laravel/rust-framework).
