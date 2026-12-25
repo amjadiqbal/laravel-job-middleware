@@ -3,6 +3,7 @@
 use laravel::cache;
 use laravel::queue::{IntoMiddleware, Job, Queueable, job};
 use laravel::rate_limit::Limit;
+use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
 use laravel_job_middleware::{RateLimited, WithoutOverlapping};
 
