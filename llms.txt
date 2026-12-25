@@ -1,0 +1,9 @@
+# laravel-job-middleware
+> Laravel's queue job middleware for Laravel Rust 0.5 (crate `laravel-rust`). Return them from a #[job] impl's `fn middleware(&self) -> impl IntoMiddleware` (one, or a tuple; first wraps the rest).
+- WithoutOverlapping::new(key) .release_after(d) .dont_release() .expire_after(ttl, default 1 day) .shared() .store(name); for_job(); lock_name(job_name).
+- RateLimited::new(name, laravel::rate_limit::Limit) .by(key) .dont_release() .release_padding(d, default 3s); limit_key().
+- ThrottlesExceptions::new(max_errors, decay) .by(key) .backoff(d) .when(fn(&Error)->bool) .delete_when(..) .report() .report_when(..); limit_key(job_name).
+- Skip::when(bool) / Skip::unless(bool): delete the job.
+- FailOnException::new().on::<E>().when(..).always(): fail for good on matching errors.
+- Funnel::new(key, n) .release_after(d, default 5s) .expire_after(ttl) .store(name); slot_name(i).
+- State lives in the app cache: use CACHE_STORE=database or redis with several workers. Releases count as tries: prefer retry_for + max_errors.

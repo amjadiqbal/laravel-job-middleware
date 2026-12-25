@@ -1,0 +1,29 @@
+[package]
+name = "laravel-job-middleware"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Laravel's queue job middleware for Laravel Rust: WithoutOverlapping, RateLimited, ThrottlesExceptions, Skip and FailOnException, plus a Funnel that caps how many jobs of one kind run at once."
+license = "MIT"
+repository = "https://github.com/amjadiqbal/laravel-job-middleware"
+documentation = "https://docs.rs/laravel-job-middleware"
+readme = "README.md"
+keywords = ["laravel", "queue", "jobs", "middleware", "rate-limit"]
+categories = ["web-programming", "asynchronous", "concurrency"]
+authors = ["Amjad Iqbal"]
+include = ["src/**/*", "tests/**/*", "README.md", "CHANGELOG.md", "llms.txt", "LICENSE"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "0.5", default-features = false }
+
+[dev-dependencies]
+laravel = { package = "laravel-rust", version = "0.5", default-features = false }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.38", features = ["macros", "rt-multi-thread"] }
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
